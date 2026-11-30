@@ -1,1 +1,1 @@
-# Блок 3: Resource Manager
+// Блок 3: Resource Manager
