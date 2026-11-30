@@ -1,1 +1,1 @@
-# Блок 7: UI / Tray Icon
+// Блок 7: UI / Tray Icon
