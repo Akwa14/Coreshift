@@ -1,1 +1,1 @@
-# Блок 5: State Manager
+// Блок 5: State Manager
