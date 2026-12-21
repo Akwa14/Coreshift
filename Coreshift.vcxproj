@@ -97,6 +97,8 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>$(ProjectDir)process_monitor;$(ProjectDir)app_logger;$(ProjectDir)process_classifier;$(ProjectDir)resource_manager;$(ProjectDir)config_manager;$(ProjectDir)state_manager;$(ProjectDir)background_service;$(ProjectDir)ui_tray</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8</AdditionalOptions>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -111,6 +113,8 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>$(ProjectDir)process_monitor;$(ProjectDir)app_logger;$(ProjectDir)process_classifier;$(ProjectDir)resource_manager;$(ProjectDir)config_manager;$(ProjectDir)state_manager;$(ProjectDir)background_service;$(ProjectDir)ui_tray</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8</AdditionalOptions>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -123,6 +127,8 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>$(ProjectDir)process_monitor;$(ProjectDir)app_logger;$(ProjectDir)process_classifier;$(ProjectDir)resource_manager;$(ProjectDir)config_manager;$(ProjectDir)state_manager;$(ProjectDir)background_service;$(ProjectDir)ui_tray</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8</AdditionalOptions>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -137,6 +143,8 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>$(ProjectDir)process_monitor;$(ProjectDir)app_logger;$(ProjectDir)process_classifier;$(ProjectDir)resource_manager;$(ProjectDir)config_manager;$(ProjectDir)state_manager;$(ProjectDir)background_service;$(ProjectDir)ui_tray</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8</AdditionalOptions>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
