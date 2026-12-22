@@ -18,7 +18,7 @@ struct ProcessInfo
 
 struct MonitorResult
 {
-    MonitorStatus status;
+    MonitorStatus status = MonitorStatus::Failure;
     std::vector<ProcessInfo> processes;   // пустой при ошибке
 };
 
