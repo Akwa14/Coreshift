@@ -363,3 +363,4 @@ MigrationBackup/
 FodyWeavers.xsd
 *.log
 *.log.1
+build_linux/

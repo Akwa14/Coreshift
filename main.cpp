@@ -2,76 +2,51 @@
 #include <io.h>
 #include <fcntl.h>
 #include <iostream>
-#include <string>
+#include <thread>
 
-#include "log.h"
-#include "monitor.h"
-#include "manager.h"
+#include "app_logger/log.h"
+#include "config_manager/config.h"
+#include "background_service/service.h"
+#include "ui_tray/tray.h"
 
-int main()
-{
-    // Настройка консоли: один раз и до первого вывода в wcout
+// Ctrl+C или закрытие окна консоли: останавливаем службу, она сама откатит изменения.
+static BOOL WINAPI ConsoleHandler(DWORD type) {
+    switch (type) {
+    case CTRL_C_EVENT:
+    case CTRL_BREAK_EVENT:
+    case CTRL_CLOSE_EVENT:
+    case CTRL_LOGOFF_EVENT:
+    case CTRL_SHUTDOWN_EVENT:
+        ServiceStop();
+        TrayRequestExit();
+        for (int i = 0; i < 40 && ServiceIsRunning(); ++i) Sleep(100);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+int main() {
     _setmode(_fileno(stdout), _O_U16TEXT);
+    LogInit();
 
-    LogInit();   // coreshift.log рядом с .exe, вывод в консоль включён
+    Config cfg;
+    ConfigLoad(cfg);
 
-    // 1. Получаем список процессов
-    MonitorResult list = GetProcessList();
-    if (list.status != MonitorStatus::Success)
-    {
-        std::wcout << L"Не удалось получить список процессов." << std::endl;
-        return 1;
+    SetConsoleCtrlHandler(ConsoleHandler, TRUE);
+
+    std::wcout << L"Coreshift запущен. Выход: меню иконки в трее или Ctrl+C." << std::endl;
+
+    std::thread worker([&cfg]() { ServiceRun(cfg); });
+
+    if (!TrayRun()) {
+        // Трей не запустился: работаем как консольная программа
+        std::wcout << L"Трей недоступен. Нажмите Enter для выхода." << std::endl;
+        std::wcin.get();
     }
 
-    // 2. Ищем Notepad.exe (регистр не важен)
-    DWORD notepadPid = 0;
-    for (const auto& p : list.processes)
-    {
-        if (_wcsicmp(p.name.c_str(), L"Notepad.exe") == 0)
-        {
-            notepadPid = p.pid;
-            break;
-        }
-    }
+    ServiceStop();
+    worker.join();   // служба откатит изменения перед завершением
 
-    if (notepadPid == 0)
-    {
-        std::wcout << L"Открой Блокнот и запусти тест снова." << std::endl;
-        return 1;
-    }
-
-    // 3. Оптимизируем Блокнот.
-    //    BelowNormal -> в Диспетчере будет "Ниже среднего"
-    //    Idle        -> в Диспетчере будет "Низкий"
-    OptimizeResult r = OptimizeProcess(notepadPid, L"Notepad.exe",
-        PriorityMode::BelowNormal, true);
-
-    std::wcout << L"PID " << r.pid
-        << L" | приоритет изменён: " << r.priorityChanged
-        << L" | память сжата: " << r.memoryTrimmed
-        << L" | был приоритет: " << r.originalPriority << std::endl;
-
-    std::wcout << L"Проверь Диспетчер задач (Подробности -> Базовый приоритет): должно быть \"Ниже среднего\"." << std::endl;
-    std::wcout << L"Нажми Enter, чтобы вернуть всё назад..." << std::endl;
-    std::wcin.get();
-
-    // 4. Откат только если приоритет реально меняли
-    if (r.priorityChanged)
-    {
-        bool restored = RestoreProcess(r.pid, r.originalPriority, L"Notepad.exe", r.creationTime);
-        std::wcout << (restored ? L"Восстановлено (в Диспетчере снова \"Обычный\")."
-            : L"НЕ восстановлено, смотри лог.") << std::endl;
-    }
-    else
-    {
-        std::wcout << L"Приоритет не менялся, откат не нужен. Закрой Блокнот, открой новый и повтори тест." << std::endl;
-    }
-
-    // 5. Проверка защиты: процесс System (PID 4) трогать нельзя
-    OptimizeResult sys = OptimizeProcess(4, L"System");
-    std::wcout << L"System пропущен: " << sys.skipped << std::endl;
-
-    std::wcout << L"Тест окончен. Нажми Enter." << std::endl;
-    std::wcin.get();
+    LogInfo(L"Coreshift завершён");
     return 0;
 }
